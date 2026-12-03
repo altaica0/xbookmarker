@@ -171,7 +171,7 @@ export function SettingsModal({
                 className="px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs text-zinc-700 dark:text-zinc-200 cursor-pointer"
               >
                 <option value="merge">Merge with existing</option>
-                <option value="replace">Replace all local data</option>
+                <option value="replace">Replace all saved data</option>
               </select>
 
               <button

@@ -8,7 +8,7 @@ A **local-first browser extension** (Firefox & Chrome) that turns your X bookmar
 
 - **Strict Queue vs. Kept separation:** Clear items out of your queue (`Done`, `References`, `Snooze`, `Discard`) or move them into dedicated **Projects** with personal notes and tags (`To Try`, `Inspiration`, `Reference`, `Using`).
 - **Read-Only & Account-Safe on X:** Captures X's own bookmark GraphQL responses while you browse `x.com/i/bookmarks`. Never sends automated API requests, never auto-scrolls, and never runs bulk-unbookmark loops. When you want X's own bookmarks tab clean, save a JSON backup and use X's native **`··· → Clear all Bookmarks`** button once.
-- **Local Storage & Markdown Export:** Everything stays locally in your browser's IndexedDB with deterministic content classification (Code/Repo, Article, Thread, Long Post, Video, Visual) and one-click **Markdown export** per project.
+- **Saved in your browser & Markdown export:** Bookmarks are saved in your browser's IndexedDB with deterministic content classification (Code/Repo, Article, Thread, Long Post, Video, Visual) and one-click **Markdown export** per project.
 
 ---
 
@@ -26,7 +26,7 @@ pnpm build
 2. Click **"Load Temporary Add-on..."** and select `dist/firefox/manifest.json`.
 3. Click the **XBookmarker** icon in your toolbar to open the workspace.
    - If Firefox MV3 prompts for `x.com` host permission, click **"Grant x.com Access"** inside XBookmarker (or enable it under `about:addons` → XBookmarker → Permissions).
-4. Click **"Sync from X Bookmarks"** to open `x.com/i/bookmarks` and scroll down once — the floating corner pill captures your bookmarks live.
+4. Click **"Sync from X Bookmarks"** to open `x.com/i/bookmarks` and scroll down to sync.
 
 ### Chrome (and Chromium browsers)
 1. Open **`chrome://extensions`** and enable **Developer mode**.
@@ -68,9 +68,9 @@ pnpm dev            # Run the UI standalone in Vite dev mode
 ```
 
 Running `pnpm release` outputs three zip files in `releases/`:
-- `xbookmarker-<version>-firefox.zip` — upload to Mozilla Add-ons (AMO)
-- `xbookmarker-<version>-source.zip` — clean source archive for AMO reviewer verification (`pnpm install --frozen-lockfile && pnpm build`, output in `dist/firefox/`)
-- `xbookmarker-<version>-chrome.zip` — upload to the Chrome Web Store
+- `xbookmarker-<version>-firefox.zip`: upload to Mozilla Add-ons (AMO)
+- `xbookmarker-<version>-source.zip`: clean source archive for AMO reviewer verification (`pnpm install --frozen-lockfile && pnpm build`, output in `dist/firefox/`)
+- `xbookmarker-<version>-chrome.zip`: upload to the Chrome Web Store
 
 ## License
 

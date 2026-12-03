@@ -100,6 +100,7 @@ export function Sidebar({
         <button
           type="button"
           onClick={onSyncFromX}
+          title="Open x.com/i/bookmarks and scroll down to sync"
           className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer"
         >
           <RefreshCw className="w-3.5 h-3.5" />

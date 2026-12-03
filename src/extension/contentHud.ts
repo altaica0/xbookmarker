@@ -52,14 +52,14 @@ if (api && !win[GUARD_KEY]) {
     if (!statusEl || !subEl || !dotEl) return;
 
     if (state.sessionAdded > 0) {
-      statusEl.textContent = `${state.totalInbox} in queue · +${state.sessionAdded} new`;
-      subEl.textContent = `${state.totalBookmarks} saved locally — scroll for older saves`;
+      statusEl.textContent = `+${state.sessionAdded} synced · ${state.totalInbox} in queue`;
+      subEl.textContent = `Scroll down for more · ${state.totalBookmarks} saved`;
     } else if (state.sessionPages > 0) {
-      statusEl.textContent = `${state.totalInbox} in queue · up to date`;
-      subEl.textContent = `${state.totalBookmarks} saved locally — scroll for older saves`;
+      statusEl.textContent = `Caught up here · ${state.totalInbox} in queue`;
+      subEl.textContent = `Scroll down for older bookmarks · ${state.totalBookmarks} saved`;
     } else {
       statusEl.textContent = `XBookmarker · ${state.totalInbox} in queue`;
-      subEl.textContent = "Capturing bookmarks as you scroll";
+      subEl.textContent = "Scroll down to sync";
     }
 
     if (state.pulsing) {
@@ -234,7 +234,7 @@ if (api && !win[GUARD_KEY]) {
       marginTop: "2px",
       whiteSpace: "nowrap",
     });
-    sub.textContent = "Capturing bookmarks as you scroll";
+    sub.textContent = "Scroll down to sync";
 
     textWrap.appendChild(title);
     textWrap.appendChild(sub);

@@ -219,8 +219,7 @@ export function TriageView({
             Organize your X bookmarks
           </h1>
           <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-7">
-            Stored locally in your browser. Read-only on X — nothing is modified
-            or deleted on your account.
+            Saved in your browser. Read-only on X.
           </p>
 
           <div className="text-left rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#141418] p-5 mb-6 space-y-3.5">
@@ -232,7 +231,7 @@ export function TriageView({
                 <strong className="text-zinc-900 dark:text-zinc-100">
                   Open your X Bookmarks page
                 </strong>{" "}
-                — click below to open <code className="text-xs px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800">x.com/i/bookmarks</code>.
+                (<code className="text-xs px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800">x.com/i/bookmarks</code>).
               </div>
             </div>
             <div className="flex items-start gap-3">
@@ -241,9 +240,9 @@ export function TriageView({
               </span>
               <div className="text-sm text-zinc-700 dark:text-zinc-300">
                 <strong className="text-zinc-900 dark:text-zinc-100">
-                  Scroll through your bookmarks
+                  Scroll down
                 </strong>{" "}
-                — XBookmarker captures each page automatically as X loads it.
+                to sync your bookmarks.
               </div>
             </div>
             <div className="flex items-start gap-3">
@@ -252,10 +251,9 @@ export function TriageView({
               </span>
               <div className="text-sm text-zinc-700 dark:text-zinc-300">
                 <strong className="text-zinc-900 dark:text-zinc-100">
-                  Sort through your queue
+                  Sort your queue
                 </strong>{" "}
-                — mark Done, attach to a project with a note, save to
-                References, or export to Markdown.
+                by marking Done, adding to a project, or saving to References.
               </div>
             </div>
           </div>
