@@ -10,7 +10,7 @@ export default defineConfig({
     open: "/app.html",
   },
   build: {
-    outDir: "dist",
+    outDir: "dist/firefox",
     emptyOutDir: true,
     rollupOptions: {
       input: {

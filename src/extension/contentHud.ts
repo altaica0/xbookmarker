@@ -1,5 +1,4 @@
-import type { RuntimeMessage } from "../types/models";
-import { getBrowserApi } from "./browserApi";
+import { addRuntimeMessageListener, getBrowserApi } from "./browserApi";
 
 const MESSAGE_SOURCE = "xbookmarker-passive-tap";
 const HOST_ID = "xbookmarker-sync-hud-host";
@@ -264,7 +263,9 @@ if (api && !win[GUARD_KEY]) {
       openBtn.style.backgroundColor = "#2563eb";
     });
     openBtn.addEventListener("click", () => {
-      void api.runtime.sendMessage({ type: "XBOOKMARKER_OPEN_APP" });
+      void Promise.resolve(
+        api.runtime.sendMessage({ type: "XBOOKMARKER_OPEN_APP" })
+      ).catch(() => {});
     });
 
     const closeBtn = document.createElement("button");
@@ -333,15 +334,17 @@ if (api && !win[GUARD_KEY]) {
       | undefined;
     if (!data || data.source !== MESSAGE_SOURCE || !data.payload) return;
 
-    void api.runtime.sendMessage({
-      type: "XBOOKMARKER_RAW_GRAPHQL",
-      payload: data.payload,
-      sourceUrl: data.sourceUrl,
-    });
+    void Promise.resolve(
+      api.runtime.sendMessage({
+        type: "XBOOKMARKER_RAW_GRAPHQL",
+        payload: data.payload,
+        sourceUrl: data.sourceUrl,
+      })
+    ).catch(() => {});
   });
 
   // Receive live sync progress back from background script
-  api.runtime.onMessage.addListener((message: RuntimeMessage) => {
+  addRuntimeMessageListener((message) => {
     if (message.type === "XBOOKMARKER_SYNC_PROGRESS") {
       state.totalInbox = message.totalInbox;
       state.totalBookmarks = message.totalBookmarks;

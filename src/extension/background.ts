@@ -3,8 +3,8 @@ import {
   parseBookmarksGraphQLResponse,
 } from "../parser/xGraphql";
 import { storage } from "../storage/idb";
-import type { RuntimeMessage, UpsertBatchResult } from "../types/models";
-import { getBrowserApi } from "./browserApi";
+import type { UpsertBatchResult } from "../types/models";
+import { addRuntimeMessageListener, getBrowserApi } from "./browserApi";
 
 const api = getBrowserApi();
 
@@ -258,26 +258,17 @@ if (api) {
     );
   }
 
-  // Runtime message hub
-  api.runtime.onMessage.addListener(
-    async (message: RuntimeMessage, sender) => {
-      switch (message.type) {
-        case "XBOOKMARKER_RAW_GRAPHQL": {
-          const summary = await ingestGraphQLPayload(
-            message.payload,
-            sender.tab?.id
-          );
-          return summary;
-        }
-        case "XBOOKMARKER_OPEN_APP": {
-          await openOrFocusAppTab();
-          return { ok: true };
-        }
-        case "XBOOKMARKER_OPEN_X_BOOKMARKS": {
-          await openOrFocusXBookmarksTab();
-          return { ok: true };
-        }
-        case "XBOOKMARKER_GET_STATS": {
+  // Runtime message hub (compatible with both Firefox browser.* and Chrome chrome.*)
+  addRuntimeMessageListener((message, sender) => {
+    switch (message.type) {
+      case "XBOOKMARKER_RAW_GRAPHQL":
+        return ingestGraphQLPayload(message.payload, sender.tab?.id);
+      case "XBOOKMARKER_OPEN_APP":
+        return openOrFocusAppTab().then(() => ({ ok: true }));
+      case "XBOOKMARKER_OPEN_X_BOOKMARKS":
+        return openOrFocusXBookmarksTab().then(() => ({ ok: true }));
+      case "XBOOKMARKER_GET_STATS":
+        return (async () => {
           await storage.wakeExpiredSnoozed();
           const [bookmarks, syncMeta] = await Promise.all([
             storage.getAllBookmarks(),
@@ -290,21 +281,26 @@ if (api) {
             lastSyncAt: syncMeta.lastSyncAt,
             lastSyncAddedCount: syncMeta.lastSyncAddedCount,
           };
-        }
-        case "XBOOKMARKER_DATA_CHANGED": {
-          await updateToolbarBadge(message.summary?.totalInbox);
-          return { ok: true };
-        }
-        default:
-          return undefined;
-      }
+        })();
+      case "XBOOKMARKER_DATA_CHANGED":
+        return updateToolbarBadge(message.summary?.totalInbox).then(() => ({
+          ok: true,
+        }));
+      default:
+        return undefined;
     }
-  );
+  });
 
-  // Initialize badge and attach HUD to any already-open x.com tabs
+  // Lifecycle hooks for both Chrome MV3 service workers and Firefox background scripts
+  api.runtime.onInstalled?.addListener(() => {
+    void storage.wakeExpiredSnoozed().then(() => updateToolbarBadge());
+    void injectIntoOpenXTabs();
+  });
+  api.runtime.onStartup?.addListener(() => {
+    void storage.wakeExpiredSnoozed().then(() => updateToolbarBadge());
+  });
   api.permissions?.onAdded?.addListener(() => {
     void injectIntoOpenXTabs();
   });
   void storage.wakeExpiredSnoozed().then(() => updateToolbarBadge());
-  void injectIntoOpenXTabs();
 }

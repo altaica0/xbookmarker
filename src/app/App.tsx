@@ -148,15 +148,15 @@ export function App() {
       />
 
       <main className="flex-1 flex flex-col min-w-0 h-full relative">
-        {/* Firefox MV3 optional host permission reminder banner */}
+        {/* Optional host permission reminder banner */}
         {store.inExtension && !store.xPermissionGranted && (
           <div className="shrink-0 px-5 py-2.5 bg-amber-500/12 border-b border-amber-500/30 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2 text-amber-800 dark:text-amber-200">
               <ShieldAlert className="w-4 h-4 text-amber-500 shrink-0" />
               <span>
-                Firefox needs one-time read-only permission for{" "}
-                <strong>x.com</strong> so XBookmarker can capture bookmarks when
-                you visit your Bookmarks page.
+                XBookmarker needs one-time read-only permission for{" "}
+                <strong>x.com</strong> to capture bookmarks when you visit your
+                Bookmarks page.
               </span>
             </div>
             <button

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import {
-  getBrowserApi,
+  addRuntimeMessageListener,
   hasXHostPermissions,
   isExtensionContext,
   requestXHostPermissions,
@@ -19,7 +19,6 @@ import type {
   Project,
   ProjectColorKey,
   ProjectLane,
-  RuntimeMessage,
   SyncMeta,
   UserSettings,
 } from "../../types/models";
@@ -110,9 +109,7 @@ export function useStore() {
 
   // Live refresh when background script captures new X bookmarks
   useEffect(() => {
-    const api = getBrowserApi();
-    if (!api) return;
-    const listener = (message: RuntimeMessage) => {
+    return addRuntimeMessageListener((message) => {
       if (message.type === "XBOOKMARKER_DATA_CHANGED") {
         void refresh();
         if (message.summary && message.summary.added > 0) {
@@ -121,9 +118,7 @@ export function useStore() {
           );
         }
       }
-    };
-    api.runtime.onMessage.addListener(listener);
-    return () => api.runtime.onMessage.removeListener(listener);
+    });
   }, [refresh, showToast]);
 
   // Apply dark/light theme class
