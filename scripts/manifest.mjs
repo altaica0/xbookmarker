@@ -5,8 +5,7 @@ import { fileURLToPath } from "node:url";
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const pkg = JSON.parse(readFileSync(resolve(rootDir, "package.json"), "utf8"));
 
-const DESCRIPTION =
-  "Local-first queue and project workspace for X bookmarks. Read-only sync with no automated writes on X.";
+const DESCRIPTION = "Queue and project workspace for your X bookmarks.";
 
 const CONTENT_SCRIPTS = [
   {

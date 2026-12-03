@@ -215,12 +215,9 @@ export function TriageView({
           <div className="w-14 h-14 rounded-2xl bg-blue-500/12 border border-blue-500/25 flex items-center justify-center mx-auto mb-5">
             <Sparkles className="w-7 h-7 text-blue-500" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 mb-2">
+          <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 mb-6">
             Organize your X bookmarks
           </h1>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-7">
-            Saved in your browser. Read-only on X.
-          </p>
 
           <div className="text-left rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#141418] p-5 mb-6 space-y-3.5">
             <div className="flex items-start gap-3">

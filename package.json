@@ -2,7 +2,7 @@
   "name": "xbookmarker",
   "version": "0.1.0",
   "private": true,
-  "description": "Local-first browser extension (Firefox & Chrome) that turns X bookmarks into a keyboard-driven queue and project workspace.",
+  "description": "Browser extension (Firefox & Chrome) that turns X bookmarks into a keyboard-driven queue and project workspace.",
   "license": "MIT",
   "type": "module",
   "scripts": {

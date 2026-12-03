@@ -140,7 +140,7 @@ export function useStore() {
     const granted = await requestXHostPermissions();
     setXPermissionGranted(granted);
     if (granted) {
-      showToast("Read-only access to x.com granted");
+      showToast("Access to x.com granted");
     }
     return granted;
   }, [showToast]);

@@ -2,13 +2,13 @@
 
 # XBookmarker
 
-A **local-first browser extension** (Firefox & Chrome) that turns your X bookmarks into a keyboard-driven queue and project workspace.
+A browser extension (Firefox & Chrome) that turns your X bookmarks into a keyboard-driven queue and project workspace.
 
-## Why?
+## Features
 
-- **Strict Queue vs. Kept separation:** Clear items out of your queue (`Done`, `References`, `Snooze`, `Discard`) or move them into dedicated **Projects** with personal notes and tags (`To Try`, `Inspiration`, `Reference`, `Using`).
-- **Read-Only & Account-Safe on X:** Captures X's own bookmark GraphQL responses while you browse `x.com/i/bookmarks`. Never sends automated API requests, never auto-scrolls, and never runs bulk-unbookmark loops. When you want X's own bookmarks tab clean, save a JSON backup and use X's native **`··· → Clear all Bookmarks`** button once.
-- **Saved in your browser & Markdown export:** Bookmarks are saved in your browser's IndexedDB with deterministic content classification (Code/Repo, Article, Thread, Long Post, Video, Visual) and one-click **Markdown export** per project.
+- **Queue, References & Projects:** Clear items out of your queue (`Done`, `References`, `Snooze`, `Discard`) or move them into **Projects** with notes and tags (`To Try`, `Inspiration`, `Reference`, `Using`).
+- **Simple X sync:** Syncs your bookmarks as you scroll through `x.com/i/bookmarks`. Save a JSON backup before using X's **`··· → Clear all Bookmarks`** button if you want to clear X too.
+- **Saved in your browser & Markdown export:** Bookmarks are saved in IndexedDB with content filtering (Code/Repo, Article, Thread, Long Post, Video, Visual) and one-click **Markdown export** per project.
 
 ---
 

@@ -154,9 +154,8 @@ export function App() {
             <div className="flex items-center gap-2 text-amber-800 dark:text-amber-200">
               <ShieldAlert className="w-4 h-4 text-amber-500 shrink-0" />
               <span>
-                XBookmarker needs one-time read-only permission for{" "}
-                <strong>x.com</strong> to capture bookmarks when you visit your
-                Bookmarks page.
+                XBookmarker needs permission for <strong>x.com</strong> to sync
+                your bookmarks.
               </span>
             </div>
             <button

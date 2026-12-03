@@ -104,7 +104,7 @@ export function SettingsModal({
             <section className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs text-amber-800 dark:text-amber-200">
                 <ShieldAlert className="w-4 h-4 text-amber-500 shrink-0" />
-                <span>Grant read-only access to x.com to sync bookmarks.</span>
+                <span>Grant access to x.com to sync bookmarks.</span>
               </div>
               <button
                 type="button"
