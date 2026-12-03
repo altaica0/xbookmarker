@@ -71,7 +71,7 @@ export function createManifest(target) {
       content_scripts: CONTENT_SCRIPTS,
       browser_specific_settings: {
         gecko: {
-          id: "xbookmarker@xbookmarker.app",
+          id: "xbookmarker@altaica0.github.io",
           strict_min_version: "142.0",
           data_collection_permissions: {
             required: ["none"],
