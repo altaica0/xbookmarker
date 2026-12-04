@@ -7,6 +7,7 @@ import type {
   TweetMetrics,
 } from "../types/models";
 import { classifyContentKind, normalizeDomain } from "./classify";
+import { sanitizeHttpUrl } from "../utils/url";
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -81,9 +82,10 @@ function extractAuthor(tweet: UnknownRecord): {
     asString(userCore?.screen_name) ??
     asString(userLegacy?.screen_name) ??
     "unknown";
-  const avatarUrl =
+  const avatarUrl = sanitizeHttpUrl(
     asString(userAvatar?.image_url) ??
-    asString(userLegacy?.profile_image_url_https);
+      asString(userLegacy?.profile_image_url_https)
+  );
   const verified = Boolean(user?.is_blue_verified || userLegacy?.verified);
 
   return { name, handle, avatarUrl, verified };
@@ -120,8 +122,9 @@ function extractMedia(legacy: UnknownRecord | undefined): {
     if (shortUrl) mediaShortUrls.add(shortUrl);
 
     const rawType = asString(raw.type) ?? "photo";
-    const previewUrl =
-      asString(raw.media_url_https) ?? asString(raw.media_url) ?? "";
+    const previewUrl = sanitizeHttpUrl(
+      asString(raw.media_url_https) ?? asString(raw.media_url)
+    );
     if (!previewUrl) continue;
 
     let bestUrl = previewUrl;
@@ -134,7 +137,7 @@ function extractMedia(legacy: UnknownRecord | undefined): {
       for (const variant of raw.video_info.variants) {
         if (!isRecord(variant)) continue;
         const contentType = asString(variant.content_type);
-        const variantUrl = asString(variant.url);
+        const variantUrl = sanitizeHttpUrl(asString(variant.url));
         if (contentType === "video/mp4" && variantUrl) {
           const bitrate = asNumber(variant.bitrate) ?? 0;
           if (bitrate >= bestBitrate) {
@@ -210,13 +213,15 @@ function extractCardMetadata(tweet: UnknownRecord): CardMetadata | null {
   const title = getStr("title");
   const description = getStr("description");
   const domain = getStr("domain");
-  const cardUrl = getStr("card_url");
-  const thumbnailUrl = getImg(
-    "summary_photo_image_large",
-    "summary_photo_image_original",
-    "photo_image_full_size_large",
-    "thumbnail_image_large",
-    "thumbnail_image"
+  const cardUrl = sanitizeHttpUrl(getStr("card_url"));
+  const thumbnailUrl = sanitizeHttpUrl(
+    getImg(
+      "summary_photo_image_large",
+      "summary_photo_image_original",
+      "photo_image_full_size_large",
+      "thumbnail_image_large",
+      "thumbnail_image"
+    )
   );
 
   if (!title && !description && !cardUrl) return null;
@@ -262,7 +267,9 @@ function extractArticle(tweet: UnknownRecord): ArticleSnapshot | undefined {
 
   let coverImageUrl: string | undefined;
   if (isRecord(result.cover_media) && isRecord(result.cover_media.media_info)) {
-    coverImageUrl = asString(result.cover_media.media_info.original_img_url);
+    coverImageUrl = sanitizeHttpUrl(
+      asString(result.cover_media.media_info.original_img_url)
+    );
   }
 
   if (!title && !previewText && !bodyText) return undefined;
@@ -292,7 +299,9 @@ function collectUrlEntities(
     for (const item of arr) {
       if (!isRecord(item)) continue;
       const shortUrl = asString(item.url);
-      const expandedUrl = asString(item.expanded_url) ?? shortUrl;
+      const expandedUrl = sanitizeHttpUrl(
+        asString(item.expanded_url) ?? shortUrl
+      );
       const displayUrl = asString(item.display_url) ?? expandedUrl;
       if (!shortUrl || !expandedUrl || seenShort.has(shortUrl)) continue;
       seenShort.add(shortUrl);
@@ -477,7 +486,7 @@ function extractTweet(
   }
 
   // If the tweet has a link card whose URL wasn't in urlEntities
-  if (card && card.title && links.length === 0 && card.url && !card.url.startsWith("card://")) {
+  if (card && card.title && links.length === 0 && card.url) {
     const domain = card.domain?.toLowerCase() || normalizeDomain(card.url);
     if (domain && domain !== "t.co") {
       links.push({

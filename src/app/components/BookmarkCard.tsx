@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { Bookmark, Project } from "../../types/models";
 import { exportBookmarkToMarkdown } from "../../export/markdown";
+import { sanitizeHttpUrl } from "../../utils/url";
 import {
   CONTENT_KIND_META,
   PROJECT_COLORS,
@@ -39,7 +40,8 @@ const URL_REGEX = /(https?:\/\/[^\s]+)/g;
 function renderLinkedText(text: string) {
   const parts = text.split(URL_REGEX);
   return parts.map((part, idx) => {
-    if (part.startsWith("http://") || part.startsWith("https://")) {
+    const safeHref = sanitizeHttpUrl(part);
+    if (safeHref) {
       const cleanDisplay = part.replace(/^https?:\/\/(?:www\.)?/, "");
       const truncated =
         cleanDisplay.length > 48
@@ -48,7 +50,7 @@ function renderLinkedText(text: string) {
       return (
         <a
           key={idx}
-          href={part}
+          href={safeHref}
           target="_blank"
           rel="noopener noreferrer"
           className="text-blue-600 dark:text-blue-400 hover:underline break-all"
@@ -117,6 +119,13 @@ export function BookmarkCard({
   const initials = (bookmark.authorName || bookmark.authorHandle || "?")
     .slice(0, 2)
     .toUpperCase();
+  const safeBookmarkUrl = sanitizeHttpUrl(bookmark.url);
+  const safeAvatarUrl = sanitizeHttpUrl(bookmark.authorAvatarUrl);
+  const safeArticleCoverUrl = sanitizeHttpUrl(bookmark.article?.coverImageUrl);
+  const safeQuotedUrl = sanitizeHttpUrl(bookmark.quotedTweet?.url);
+  const safeQuotedMediaUrl = sanitizeHttpUrl(
+    bookmark.quotedTweet?.mediaPreviewUrl
+  );
 
   return (
     <>
@@ -128,10 +137,11 @@ export function BookmarkCard({
         {/* Header */}
         <div className="flex items-start justify-between gap-3 mb-3.5">
           <div className="flex items-center gap-3 min-w-0">
-            {bookmark.authorAvatarUrl ? (
+            {safeAvatarUrl ? (
               <img
-                src={bookmark.authorAvatarUrl}
+                src={safeAvatarUrl}
                 alt={bookmark.authorName}
+                referrerPolicy="no-referrer"
                 className="w-10 h-10 rounded-full object-cover bg-zinc-200 dark:bg-zinc-800 shrink-0"
               />
             ) : (
@@ -187,15 +197,17 @@ export function BookmarkCard({
                 <Copy className="w-3.5 h-3.5" />
               )}
             </button>
-            <a
-              href={bookmark.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              title="Open original post on X (W)"
-              className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 transition-colors"
-            >
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
+            {safeBookmarkUrl && (
+              <a
+                href={safeBookmarkUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Open original post on X (W)"
+                className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 transition-colors"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            )}
           </div>
         </div>
 
@@ -213,10 +225,11 @@ export function BookmarkCard({
         {/* Native X Article Block */}
         {bookmark.article && (
           <div className="mt-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 overflow-hidden">
-            {bookmark.article.coverImageUrl && (
+            {safeArticleCoverUrl && (
               <img
-                src={bookmark.article.coverImageUrl}
+                src={safeArticleCoverUrl}
                 alt={bookmark.article.title}
+                referrerPolicy="no-referrer"
                 className="w-full max-h-52 object-cover"
               />
             )}
@@ -258,7 +271,11 @@ export function BookmarkCard({
               bookmark.media.length === 1 ? "grid-cols-1" : "grid-cols-2"
             }`}
           >
-            {bookmark.media.map((item, idx) => (
+            {bookmark.media.map((item, idx) => {
+              const safePreviewUrl = sanitizeHttpUrl(item.previewUrl);
+              const safeItemUrl = sanitizeHttpUrl(item.url) ?? safePreviewUrl;
+              if (!safePreviewUrl) return null;
+              return (
               <div
                 key={idx}
                 className="relative rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 group"
@@ -266,12 +283,13 @@ export function BookmarkCard({
                 {item.type === "photo" ? (
                   <button
                     type="button"
-                    onClick={() => setLightboxUrl(item.url)}
+                    onClick={() => safeItemUrl && setLightboxUrl(safeItemUrl)}
                     className="block w-full cursor-zoom-in"
                   >
                     <img
-                      src={item.previewUrl}
+                      src={safePreviewUrl}
                       alt={item.altText ?? "Attached media"}
+                      referrerPolicy="no-referrer"
                       className={`w-full object-cover ${
                         bookmark.media.length === 1 ? "max-h-96" : "h-48"
                       }`}
@@ -279,14 +297,15 @@ export function BookmarkCard({
                   </button>
                 ) : (
                   <a
-                    href={bookmark.url}
+                    href={safeBookmarkUrl ?? "#"}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="block relative"
                   >
                     <img
-                      src={item.previewUrl}
+                      src={safePreviewUrl}
                       alt={item.altText ?? "Video thumbnail"}
+                      referrerPolicy="no-referrer"
                       className={`w-full object-cover opacity-90 group-hover:opacity-100 transition-opacity ${
                         bookmark.media.length === 1 ? "max-h-96" : "h-48"
                       }`}
@@ -304,14 +323,15 @@ export function BookmarkCard({
                   </div>
                 )}
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
 
         {/* Quoted Tweet */}
-        {bookmark.quotedTweet && (
+        {bookmark.quotedTweet && safeQuotedUrl && (
           <a
-            href={bookmark.quotedTweet.url}
+            href={safeQuotedUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-4 block rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 p-3.5 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors"
@@ -335,10 +355,11 @@ export function BookmarkCard({
             <p className="text-sm text-zinc-700 dark:text-zinc-300 whitespace-pre-wrap leading-relaxed line-clamp-5">
               {bookmark.quotedTweet.text}
             </p>
-            {bookmark.quotedTweet.mediaPreviewUrl && (
+            {safeQuotedMediaUrl && (
               <img
-                src={bookmark.quotedTweet.mediaPreviewUrl}
+                src={safeQuotedMediaUrl}
                 alt="Quoted media"
+                referrerPolicy="no-referrer"
                 className="mt-2.5 rounded-lg max-h-44 object-cover border border-zinc-200 dark:border-zinc-800"
               />
             )}
@@ -349,6 +370,9 @@ export function BookmarkCard({
         {bookmark.links.length > 0 && (
           <div className="mt-4 space-y-2">
             {bookmark.links.map((link, idx) => {
+              const safeLinkUrl = sanitizeHttpUrl(link.url);
+              if (!safeLinkUrl) return null;
+              const safeThumbUrl = sanitizeHttpUrl(link.thumbnailUrl);
               const isCode =
                 link.domain === "github.com" ||
                 link.domain === "gitlab.com" ||
@@ -356,15 +380,16 @@ export function BookmarkCard({
               return (
                 <a
                   key={idx}
-                  href={link.url}
+                  href={safeLinkUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 p-3 hover:border-blue-500/40 hover:bg-blue-500/[0.04] transition-colors group"
                 >
-                  {link.thumbnailUrl ? (
+                  {safeThumbUrl ? (
                     <img
-                      src={link.thumbnailUrl}
+                      src={safeThumbUrl}
                       alt=""
+                      referrerPolicy="no-referrer"
                       className="w-14 h-14 rounded-lg object-cover shrink-0 bg-zinc-200 dark:bg-zinc-800"
                     />
                   ) : (
@@ -496,6 +521,7 @@ export function BookmarkCard({
           <img
             src={lightboxUrl}
             alt="Zoomed media"
+            referrerPolicy="no-referrer"
             className="max-w-full max-h-[90vh] rounded-xl shadow-2xl"
           />
         </div>

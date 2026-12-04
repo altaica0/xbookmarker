@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ExternalLink, FolderKanban, Inbox, Search, X } from "lucide-react";
 import type { Bookmark, BookmarkStatus, Project } from "../../types/models";
 import { CONTENT_KIND_META, PROJECT_COLORS } from "../utils/format";
+import { sanitizeHttpUrl } from "../../utils/url";
 
 const STATUS_LABELS: Record<BookmarkStatus, string> = {
   inbox: "Queue",
@@ -197,15 +198,17 @@ export function CommandSearchModal({
                             <Inbox className="w-3.5 h-3.5" />
                           </button>
                         )}
-                        <a
-                          href={b.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          title="Open on X"
-                          className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/70 dark:hover:bg-zinc-700"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
+                        {sanitizeHttpUrl(b.url) && (
+                          <a
+                            href={sanitizeHttpUrl(b.url)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Open on X"
+                            className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/70 dark:hover:bg-zinc-700"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        )}
                       </div>
                     </div>
                   );

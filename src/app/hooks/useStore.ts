@@ -11,7 +11,6 @@ import {
   DEFAULT_SYNC_META,
 } from "../../storage/adapter";
 import { storage } from "../../storage/idb";
-import { seedSampleWorkspace } from "../../storage/sampleData";
 import type {
   Bookmark,
   BookmarkStatus,
@@ -350,13 +349,6 @@ export function useStore() {
     setSettings(next);
   }, []);
 
-  const loadSampleData = useCallback(async () => {
-    await seedSampleWorkspace(storage);
-    await refresh();
-    void notifyBackgroundBadge();
-    showToast("Loaded 6 sample bookmarks and 3 sample projects");
-  }, [refresh, notifyBackgroundBadge, showToast]);
-
   const clearSampleData = useCallback(async () => {
     const res = await storage.clearSampleData();
     await refresh();
@@ -411,7 +403,6 @@ export function useStore() {
     updateProject,
     deleteProject,
     updateSettings,
-    loadSampleData,
     clearSampleData,
     exportBackup,
     importBackup,

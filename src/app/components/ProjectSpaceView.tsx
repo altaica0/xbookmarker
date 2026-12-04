@@ -28,6 +28,7 @@ import {
   PROJECT_COLORS,
   PROJECT_LANES,
 } from "../utils/format";
+import { sanitizeHttpUrl } from "../../utils/url";
 import { BookmarkCard } from "./BookmarkCard";
 import { ProjectPickerModal } from "./ProjectPickerModal";
 
@@ -437,9 +438,9 @@ export function ProjectSpaceView({
                           {b.article?.title || b.text}
                         </p>
 
-                        {b.links[0] && (
+                        {b.links[0] && sanitizeHttpUrl(b.links[0].url) && (
                           <a
-                            href={b.links[0].url}
+                            href={sanitizeHttpUrl(b.links[0].url)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="block truncate text-[11px] text-blue-600 dark:text-blue-400 hover:underline"
@@ -449,14 +450,18 @@ export function ProjectSpaceView({
                         )}
 
                         <div className="pt-1.5 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between text-[11px]">
-                          <a
-                            href={b.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
-                          >
-                            Open on X →
-                          </a>
+                          {sanitizeHttpUrl(b.url) ? (
+                            <a
+                              href={sanitizeHttpUrl(b.url)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+                            >
+                              Open on X →
+                            </a>
+                          ) : (
+                            <span />
+                          )}
                           <button
                             type="button"
                             onClick={() => removeFromThisProject(b)}

@@ -8,11 +8,22 @@ export type RuntimeMessageListener = (
   sendResponse?: (response?: unknown) => void
 ) => Promise<unknown> | boolean | undefined | void;
 
+export interface RuntimeContextInfo {
+  contextType?: string;
+  documentUrl?: string;
+  tabId?: number;
+  windowId?: number;
+}
+
 export interface WebExtBrowser {
   runtime: {
     id?: string;
     getURL(path: string): string;
     getManifest?(): { host_permissions?: string[] };
+    getContexts?(filter: {
+      contextTypes?: string[];
+      documentUrls?: string[];
+    }): Promise<RuntimeContextInfo[]>;
     sendMessage(message: RuntimeMessage): Promise<unknown>;
     onInstalled?: {
       addListener(cb: () => void): void;
@@ -61,35 +72,11 @@ export interface WebExtBrowser {
       world?: "MAIN" | "ISOLATED";
     }): Promise<unknown>;
   };
-  webRequest?: {
-    onBeforeRequest: {
-      addListener(
-        cb: (details: {
-          requestId: string;
-          url: string;
-          tabId: number;
-          method: string;
-        }) => void,
-        filter: { urls: string[] },
-        extraInfoSpec?: string[]
-      ): void;
-    };
-    filterResponseData?(requestId: string): {
-      ondata: ((event: { data: ArrayBuffer }) => void) | null;
-      onstop: (() => void) | null;
-      onerror: (() => void) | null;
-      write(data: ArrayBuffer | Uint8Array): void;
-      close(): void;
-      disconnect(): void;
-    };
-  };
 }
 
 export const X_HOST_ORIGINS = [
   "https://x.com/*",
-  "https://*.x.com/*",
   "https://twitter.com/*",
-  "https://*.twitter.com/*",
 ];
 
 export function getBrowserApi(): WebExtBrowser | null {

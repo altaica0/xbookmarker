@@ -153,6 +153,7 @@ for (const target of ["firefox", "chrome"]) {
 const SOURCE_PATHS = [
   ".gitignore",
   "LICENSE",
+  "PRIVACY.md",
   "README.md",
   "app.html",
   "package.json",

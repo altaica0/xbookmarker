@@ -336,4 +336,75 @@ describe("parseBookmarksGraphQLResponse", () => {
     );
     expect(result.bookmarks[0].text).toBe("");
   });
+
+  it("ignores non-HTTP(S) URLs in card metadata and link entities", () => {
+    const payload = {
+      data: {
+        bookmark_timeline_v2: {
+          timeline: {
+            instructions: [
+              {
+                type: "TimelineAddEntries",
+                entries: [
+                  {
+                    entryId: "tweet-444",
+                    sortIndex: "150",
+                    content: {
+                      entryType: "TimelineTimelineItem",
+                      itemContent: {
+                        tweet_results: {
+                          result: {
+                            __typename: "Tweet",
+                            rest_id: "444",
+                            core: {
+                              user_results: {
+                                result: {
+                                  core: { name: "Tester", screen_name: "tester" },
+                                },
+                              },
+                            },
+                            legacy: {
+                              id_str: "444",
+                              full_text: "Suspicious card",
+                              entities: {
+                                urls: [
+                                  {
+                                    url: "https://t.co/bad",
+                                    expanded_url: "javascript:alert(1)",
+                                    display_url: "bad",
+                                  },
+                                ],
+                              },
+                            },
+                            card: {
+                              legacy: {
+                                binding_values: [
+                                  {
+                                    key: "card_url",
+                                    value: { string_value: "javascript:alert(2)" },
+                                  },
+                                  {
+                                    key: "title",
+                                    value: { string_value: "Click me" },
+                                  },
+                                ],
+                              },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      },
+    };
+
+    const result = parseBookmarksGraphQLResponse(payload);
+    expect(result.bookmarks).toHaveLength(1);
+    expect(result.bookmarks[0].links).toEqual([]);
+  });
 });

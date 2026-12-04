@@ -25,6 +25,7 @@ import type {
 } from "../../types/models";
 import type { SprintStats } from "../hooks/useStore";
 import { CONTENT_KIND_META, isTypingTarget } from "../utils/format";
+import { sanitizeHttpUrl } from "../../utils/url";
 import { BookmarkCard } from "./BookmarkCard";
 import { ProjectPickerModal } from "./ProjectPickerModal";
 import { SnoozePopover } from "./SnoozePopover";
@@ -172,7 +173,10 @@ export function TriageView({
         noteInputRef.current?.focus();
       } else if (key === "w") {
         e.preventDefault();
-        window.open(currentBookmark.url, "_blank", "noopener,noreferrer");
+        const safeUrl = sanitizeHttpUrl(currentBookmark.url);
+        if (safeUrl) {
+          window.open(safeUrl, "_blank", "noopener,noreferrer");
+        }
       } else if (key === "d" || e.key === "ArrowRight") {
         e.preventDefault();
         setCursorIdx((i) =>
@@ -602,18 +606,20 @@ export function TriageView({
               </kbd>
             </button>
 
-            <a
-              href={currentBookmark.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              title="Open original post on X (W)"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 text-xs font-medium transition-colors"
-            >
-              <ExternalLink className="w-3.5 h-3.5" />
-              <kbd className="kbd border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400">
-                W
-              </kbd>
-            </a>
+            {sanitizeHttpUrl(currentBookmark.url) && (
+              <a
+                href={sanitizeHttpUrl(currentBookmark.url)}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Open original post on X (W)"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 text-xs font-medium transition-colors"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <kbd className="kbd border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400">
+                  W
+                </kbd>
+              </a>
+            )}
           </div>
         </footer>
       )}

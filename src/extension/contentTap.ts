@@ -4,8 +4,8 @@ import { isBookmarkGraphQLUrl } from "../parser/xGraphql";
  * Passive, strictly read-only MAIN-world tap for X's Bookmarks GraphQL responses.
  * - Never modifies requests, headers, or responses.
  * - Ignores all mutations and all non-bookmark endpoints.
- * - Acts as an encoding-agnostic fallback (handles br/zstd/gzip seamlessly) alongside
- *   Firefox's webRequest.filterResponseData; background IndexedDB deduplicates by tweet ID.
+ * - Works identically across Firefox and Chrome (encoding-agnostic for br/zstd/gzip);
+ *   background IndexedDB deduplicates captured items by tweet ID.
  */
 const MESSAGE_SOURCE = "xbookmarker-passive-tap";
 const GLOBAL_GUARD = "__xbookmarkerTapInstalled";
@@ -40,12 +40,14 @@ if (!win[GLOBAL_GUARD]) {
   ): Promise<Response> {
     const response = await originalFetch(input, init);
     try {
-      const url =
+      const rawUrl =
         typeof input === "string"
           ? input
           : input instanceof URL
             ? input.href
             : input.url;
+      const url =
+        response.url || new URL(rawUrl, window.location.origin).href;
 
       if (response.ok && isBookmarkGraphQLUrl(url)) {
         const clone = response.clone();

@@ -135,6 +135,7 @@ if (api && !win[GUARD_KEY]) {
   // Pure DOM + CSSOM styling (no innerHTML, no <style> tag) so x.com CSP / Trusted Types never blocks it
   const mountHud = (): void => {
     if (state.dismissed) return;
+    if (document.readyState === "loading") return;
     const rootTarget = document.documentElement;
     if (!rootTarget) return;
 
@@ -357,11 +358,20 @@ if (api && !win[GUARD_KEY]) {
     }
   });
 
-  // Track SPA route transitions and guard against X hydration/DOM sweeps
+  // Track SPA route transitions and guard against X hydration/DOM sweeps.
+  // Listener registration above runs at document_start so early GraphQL
+  // responses are never missed; DOM mounting waits until document parsing finishes.
   let lastHref = window.location.href;
-  syncRouteVisibility();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", syncRouteVisibility, {
+      once: true,
+    });
+  } else {
+    syncRouteVisibility();
+  }
   window.addEventListener("popstate", syncRouteVisibility);
   window.setInterval(() => {
+    if (document.readyState === "loading") return;
     if (window.location.href !== lastHref) {
       lastHref = window.location.href;
       syncRouteVisibility();

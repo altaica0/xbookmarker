@@ -55,10 +55,10 @@ pnpm build
 
 ## Development & Release Packaging
 
-Requires Node 20+ and `pnpm` (`pnpm@10`).
+Requires Node 20+ (built with Node 24) and `pnpm@10.12.4`.
 
 ```bash
-pnpm test           # Run unit tests (X GraphQL parser, IndexedDB storage, Markdown export)
+pnpm test           # Run unit tests (X GraphQL parser, IndexedDB storage, backup validation, Markdown export)
 pnpm typecheck      # TypeScript check
 pnpm build          # Build both dist/firefox/ and dist/chrome/
 pnpm build:firefox  # Build Firefox target only (dist/firefox/)
@@ -69,8 +69,14 @@ pnpm dev            # Run the UI standalone in Vite dev mode
 
 Running `pnpm release` outputs three zip files in `releases/`:
 - `xbookmarker-<version>-firefox.zip`: upload to Mozilla Add-ons (AMO)
-- `xbookmarker-<version>-source.zip`: clean source archive for AMO reviewer verification (`pnpm install --frozen-lockfile && pnpm build`, output in `dist/firefox/`)
+- `xbookmarker-<version>-source.zip`: clean source archive for AMO reviewer verification (`pnpm install --frozen-lockfile && pnpm build:firefox`, output in `dist/firefox/`)
 - `xbookmarker-<version>-chrome.zip`: upload to the Chrome Web Store
+
+## Privacy & Affiliation
+
+See [PRIVACY.md](PRIVACY.md). XBookmarker stores all synced bookmarks, projects, and notes locally in your browser's IndexedDB and transmits nothing to developer or third-party servers.
+
+XBookmarker is an independent open-source extension and is not affiliated with or endorsed by X Corp.
 
 ## License
 

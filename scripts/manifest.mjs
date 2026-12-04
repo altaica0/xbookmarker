@@ -17,9 +17,11 @@ const CONTENT_SCRIPTS = [
   {
     matches: ["https://x.com/*", "https://twitter.com/*"],
     js: ["content-hud.js"],
-    run_at: "document_idle",
+    run_at: "document_start",
   },
 ];
+
+const HOST_PERMISSIONS = ["https://x.com/*", "https://twitter.com/*"];
 
 const ACTION = {
   default_title: "Open XBookmarker",
@@ -57,13 +59,8 @@ export function createManifest(target) {
   if (target === "firefox") {
     return {
       ...base,
-      permissions: ["tabs", "scripting", "webRequest", "webRequestBlocking"],
-      host_permissions: [
-        "https://x.com/*",
-        "https://*.x.com/*",
-        "https://twitter.com/*",
-        "https://*.twitter.com/*",
-      ],
+      permissions: ["scripting"],
+      host_permissions: HOST_PERMISSIONS,
       background: {
         scripts: ["background.js"],
       },
@@ -71,7 +68,7 @@ export function createManifest(target) {
       browser_specific_settings: {
         gecko: {
           id: "xbookmarker@altaica0.github.io",
-          strict_min_version: "142.0",
+          strict_min_version: "140.0",
           data_collection_permissions: {
             required: ["none"],
           },
@@ -84,8 +81,8 @@ export function createManifest(target) {
     return {
       ...base,
       minimum_chrome_version: "116",
-      permissions: ["tabs", "scripting"],
-      host_permissions: ["https://x.com/*", "https://twitter.com/*"],
+      permissions: ["scripting"],
+      host_permissions: HOST_PERMISSIONS,
       background: {
         service_worker: "background.js",
       },
