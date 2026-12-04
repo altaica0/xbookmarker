@@ -85,7 +85,6 @@ export interface CapturedBookmarkInput {
   hashtags: string[];
   isLongNote?: boolean;
   contentKind: ContentKind;
-  isSample?: boolean;
 }
 
 export interface Bookmark extends CapturedBookmarkInput {
@@ -106,7 +105,6 @@ export interface Project {
   description: string;
   color: ProjectColorKey;
   archived: boolean;
-  isSample?: boolean;
   createdAt: string;
   updatedAt: string;
 }

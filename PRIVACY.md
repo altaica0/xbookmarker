@@ -1,6 +1,6 @@
 # Privacy Policy — XBookmarker
 
-**Effective Date:** December 3, 2026
+**Effective Date:** December 4, 2026
 
 XBookmarker is a local-first browser extension for organizing your X bookmarks into a queue and project workspace. Your data stays in your browser and is never sent to us or any third-party analytics, tracking, or backend service.
 
@@ -29,7 +29,7 @@ When you visit `x.com` or `twitter.com` (specifically while scrolling your X Boo
 You remain in complete control of your data at all times:
 
 - **Export:** Export all data as JSON (via **Settings → Export Backup (.json)**) or export individual projects as Markdown.
-- **Delete:** Clear data or uninstall the XBookmarker extension from your browser to permanently remove its local IndexedDB storage.
+- **Delete:** Uninstall the XBookmarker extension from your browser to permanently remove its local IndexedDB storage.
 
 ## 5. Third-Party Affiliation
 

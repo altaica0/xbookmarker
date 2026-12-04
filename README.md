@@ -55,7 +55,7 @@ pnpm build
 
 ## Development & Release Packaging
 
-Requires Node 20+ (built with Node 24) and `pnpm@10.12.4`.
+Requires Node 20+ (built with Node 24) and `pnpm@10.12.4` (`corepack enable`, or `npm install -g pnpm@10.12.4`).
 
 ```bash
 pnpm test           # Run unit tests (X GraphQL parser, IndexedDB storage, backup validation, Markdown export)

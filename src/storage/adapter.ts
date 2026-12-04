@@ -44,9 +44,7 @@ export interface StorageAdapter {
   deleteBookmark(id: string): Promise<void>;
   wakeExpiredSnoozed(nowIso?: string): Promise<number>;
   createProject(
-    input: Pick<Project, "name" | "description" | "color"> & {
-      isSample?: boolean;
-    }
+    input: Pick<Project, "name" | "description" | "color">
   ): Promise<Project>;
   updateProject(
     id: string,
@@ -59,6 +57,5 @@ export interface StorageAdapter {
     payload: ExportBackupPayload,
     mode: "merge" | "replace"
   ): Promise<{ bookmarksImported: number; projectsImported: number }>;
-  clearSampleData(): Promise<{ bookmarksRemoved: number; projectsRemoved: number }>;
   clearAllData(): Promise<void>;
 }

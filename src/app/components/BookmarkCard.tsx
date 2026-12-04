@@ -175,11 +175,6 @@ export function BookmarkCard({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            {bookmark.isSample && (
-              <span className="px-2 py-0.5 rounded-full text-[11px] font-medium border border-zinc-300 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400">
-                Sample
-              </span>
-            )}
             <span
               className={`px-2 py-0.5 rounded-full text-[11px] font-medium border ${kindMeta.className}`}
             >

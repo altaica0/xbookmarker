@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Download, ShieldAlert, Trash2, Upload, X } from "lucide-react";
+import { Download, ShieldAlert, Upload, X } from "lucide-react";
 import { downloadTextFile, validateBackupPayload } from "../../export/backup";
 import type {
   ExportBackupPayload,
@@ -15,7 +15,6 @@ interface SettingsModalProps {
   settings: UserSettings;
   syncMeta: SyncMeta;
   totalBookmarks: number;
-  hasSampleData: boolean;
   onClose: () => void;
   onGrantPermission: () => Promise<boolean>;
   onUpdateSettings: (patch: Partial<UserSettings>) => void;
@@ -24,7 +23,6 @@ interface SettingsModalProps {
     payload: ExportBackupPayload,
     mode: "merge" | "replace"
   ) => Promise<unknown>;
-  onClearSampleData: () => Promise<void>;
   onToast: (msg: string) => void;
 }
 
@@ -34,13 +32,11 @@ export function SettingsModal({
   settings,
   syncMeta,
   totalBookmarks,
-  hasSampleData,
   onClose,
   onGrantPermission,
   onUpdateSettings,
   onExportBackup,
   onImportBackup,
-  onClearSampleData,
   onToast,
 }: SettingsModalProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -194,19 +190,6 @@ export function SettingsModal({
               <p className="text-xs text-rose-500">{importError}</p>
             )}
           </section>
-
-          {hasSampleData && (
-            <section className="pt-4 border-t border-zinc-200 dark:border-zinc-800">
-              <button
-                type="button"
-                onClick={() => void onClearSampleData()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-xs font-medium text-rose-600 dark:text-rose-300 cursor-pointer"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                Remove Sample Data
-              </button>
-            </section>
-          )}
         </div>
       </div>
     </div>

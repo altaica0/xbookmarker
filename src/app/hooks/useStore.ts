@@ -349,14 +349,6 @@ export function useStore() {
     setSettings(next);
   }, []);
 
-  const clearSampleData = useCallback(async () => {
-    const res = await storage.clearSampleData();
-    await refresh();
-    void notifyBackgroundBadge();
-    showToast(
-      `Removed ${res.bookmarksRemoved} sample bookmark${res.bookmarksRemoved === 1 ? "" : "s"}`
-    );
-  }, [refresh, notifyBackgroundBadge, showToast]);
 
   const exportBackup = useCallback(async () => {
     return storage.exportBackup();
@@ -403,7 +395,6 @@ export function useStore() {
     updateProject,
     deleteProject,
     updateSettings,
-    clearSampleData,
     exportBackup,
     importBackup,
     resetSprint,

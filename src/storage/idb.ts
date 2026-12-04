@@ -207,7 +207,6 @@ export class IndexedDbStorageAdapter implements StorageAdapter {
             input.hashtags.length > 0 ? input.hashtags : existing.hashtags,
           isLongNote: input.isLongNote ?? existing.isLongNote,
           contentKind: input.contentKind || existing.contentKind,
-          isSample: input.isSample ? existing.isSample : false,
         };
         bookmarkStore.put(merged);
         existingById.set(merged.id, merged);
@@ -215,14 +214,12 @@ export class IndexedDbStorageAdapter implements StorageAdapter {
       }
     }
 
-    const realCapture = inputs.some((item) => !item.isSample);
-    if (realCapture || inputs.length > 0) {
+    if (inputs.length > 0) {
       const nextMeta: SyncMeta = {
-        lastSyncAt: realCapture ? now : prevMeta.lastSyncAt,
+        lastSyncAt: now,
         lastSyncAddedCount: added,
         lastSyncSeenCount: inputs.length,
-        totalCapturedEver:
-          prevMeta.totalCapturedEver + (realCapture ? added : 0),
+        totalCapturedEver: prevMeta.totalCapturedEver + added,
       };
       metaStore.put({ key: "syncMeta", value: nextMeta });
     }
@@ -312,9 +309,7 @@ export class IndexedDbStorageAdapter implements StorageAdapter {
   }
 
   async createProject(
-    input: Pick<Project, "name" | "description" | "color"> & {
-      isSample?: boolean;
-    }
+    input: Pick<Project, "name" | "description" | "color">
   ): Promise<Project> {
     const db = await this.openDb();
     const now = new Date().toISOString();
@@ -324,7 +319,6 @@ export class IndexedDbStorageAdapter implements StorageAdapter {
       description: input.description.trim(),
       color: input.color,
       archived: false,
-      isSample: input.isSample,
       createdAt: now,
       updatedAt: now,
     };
@@ -449,47 +443,6 @@ export class IndexedDbStorageAdapter implements StorageAdapter {
       bookmarksImported: payload.bookmarks.length,
       projectsImported: payload.projects.length,
     };
-  }
-
-  async clearSampleData(): Promise<{
-    bookmarksRemoved: number;
-    projectsRemoved: number;
-  }> {
-    const db = await this.openDb();
-    const tx = db.transaction([STORE_BOOKMARKS, STORE_PROJECTS], "readwrite");
-    const bookmarkStore = tx.objectStore(STORE_BOOKMARKS);
-    const projectStore = tx.objectStore(STORE_PROJECTS);
-
-    const [bookmarks, projects] = await Promise.all([
-      reqToPromise(bookmarkStore.getAll() as IDBRequest<Bookmark[]>),
-      reqToPromise(projectStore.getAll() as IDBRequest<Project[]>),
-    ]);
-
-    const sampleProjectIds = new Set<string>();
-    let projectsRemoved = 0;
-    for (const p of projects) {
-      if (p.isSample) {
-        sampleProjectIds.add(p.id);
-        projectStore.delete(p.id);
-        projectsRemoved += 1;
-      }
-    }
-
-    let bookmarksRemoved = 0;
-    for (const b of bookmarks) {
-      if (b.isSample) {
-        bookmarkStore.delete(b.id);
-        bookmarksRemoved += 1;
-      } else if (b.projectIds.some((pid) => sampleProjectIds.has(pid))) {
-        bookmarkStore.put({
-          ...b,
-          projectIds: b.projectIds.filter((pid) => !sampleProjectIds.has(pid)),
-        });
-      }
-    }
-
-    await txDone(tx);
-    return { bookmarksRemoved, projectsRemoved };
   }
 
   async clearAllData(): Promise<void> {

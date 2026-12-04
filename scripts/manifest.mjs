@@ -73,6 +73,10 @@ export function createManifest(target) {
             required: ["none"],
           },
         },
+        // data_collection_permissions needs Firefox for Android 142+
+        gecko_android: {
+          strict_min_version: "142.0",
+        },
       },
     };
   }

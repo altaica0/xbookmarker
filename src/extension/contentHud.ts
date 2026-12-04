@@ -1,3 +1,4 @@
+import type { RuntimeMessage } from "../types/models";
 import { addRuntimeMessageListener, getBrowserApi } from "./browserApi";
 
 const MESSAGE_SOURCE = "xbookmarker-passive-tap";
@@ -33,6 +34,26 @@ if (api && !win[GUARD_KEY]) {
   let subEl: HTMLDivElement | null = null;
   let dotEl: HTMLSpanElement | null = null;
   let pulseTimer: number | null = null;
+
+  // After an extension update or reload, this instance is orphaned: runtime.id
+  // goes away and sendMessage throws synchronously. The re-injected instance
+  // takes over the page, so an orphaned one must stay quiet.
+  const isContextAlive = (): boolean => {
+    try {
+      return Boolean(api.runtime?.id);
+    } catch {
+      return false;
+    }
+  };
+
+  const sendToBackground = (message: RuntimeMessage): void => {
+    if (!isContextAlive()) return;
+    try {
+      void Promise.resolve(api.runtime.sendMessage(message)).catch(() => {});
+    } catch {
+      // Context invalidated mid-call
+    }
+  };
 
   const isBookmarksRoute = (): boolean =>
     /^\/i\/history(?:\/|$)|\/bookmarks(?:\/|$)/i.test(window.location.pathname);
@@ -134,15 +155,20 @@ if (api && !win[GUARD_KEY]) {
 
   // Pure DOM + CSSOM styling (no innerHTML, no <style> tag) so x.com CSP / Trusted Types never blocks it
   const mountHud = (): void => {
-    if (state.dismissed) return;
+    if (state.dismissed || !isContextAlive()) return;
     if (document.readyState === "loading") return;
     const rootTarget = document.documentElement;
     if (!rootTarget) return;
 
     const existing = document.getElementById(HOST_ID);
     if (existing) {
-      ensureTopLayer(existing);
-      return;
+      if (existing === hostEl) {
+        ensureTopLayer(existing);
+        return;
+      }
+      // Left behind by a previous extension instance (e.g. after an update);
+      // its handlers are dead, so replace it with a fresh HUD.
+      existing.remove();
     }
 
     const host = document.createElement("xbookmarker-hud");
@@ -264,9 +290,7 @@ if (api && !win[GUARD_KEY]) {
       openBtn.style.backgroundColor = "#2563eb";
     });
     openBtn.addEventListener("click", () => {
-      void Promise.resolve(
-        api.runtime.sendMessage({ type: "XBOOKMARKER_OPEN_APP" })
-      ).catch(() => {});
+      sendToBackground({ type: "XBOOKMARKER_OPEN_APP" });
     });
 
     const closeBtn = document.createElement("button");
@@ -315,6 +339,7 @@ if (api && !win[GUARD_KEY]) {
   };
 
   const syncRouteVisibility = (): void => {
+    if (!isContextAlive()) return;
     if (isBookmarksRoute()) {
       mountHud();
     } else {
@@ -335,13 +360,11 @@ if (api && !win[GUARD_KEY]) {
       | undefined;
     if (!data || data.source !== MESSAGE_SOURCE || !data.payload) return;
 
-    void Promise.resolve(
-      api.runtime.sendMessage({
-        type: "XBOOKMARKER_RAW_GRAPHQL",
-        payload: data.payload,
-        sourceUrl: data.sourceUrl,
-      })
-    ).catch(() => {});
+    sendToBackground({
+      type: "XBOOKMARKER_RAW_GRAPHQL",
+      payload: data.payload,
+      sourceUrl: data.sourceUrl,
+    });
   });
 
   // Receive live sync progress back from background script
@@ -370,7 +393,11 @@ if (api && !win[GUARD_KEY]) {
     syncRouteVisibility();
   }
   window.addEventListener("popstate", syncRouteVisibility);
-  window.setInterval(() => {
+  const routeTimer = window.setInterval(() => {
+    if (!isContextAlive()) {
+      window.clearInterval(routeTimer);
+      return;
+    }
     if (document.readyState === "loading") return;
     if (window.location.href !== lastHref) {
       lastHref = window.location.href;

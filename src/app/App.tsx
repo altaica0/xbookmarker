@@ -103,13 +103,6 @@ export function App() {
     );
   }, [store.bookmarks, activeProject]);
 
-  const hasSampleData = useMemo(
-    () =>
-      store.bookmarks.some((b) => b.isSample) ||
-      store.projects.some((p) => p.isSample),
-    [store.bookmarks, store.projects]
-  );
-
   const handleSyncFromX = async () => {
     if (store.inExtension && !store.xPermissionGranted) {
       const ok = await store.grantXPermission();
@@ -309,13 +302,11 @@ export function App() {
           settings={store.settings}
           syncMeta={store.syncMeta}
           totalBookmarks={store.bookmarks.length}
-          hasSampleData={hasSampleData}
           onClose={() => setSettingsOpen(false)}
           onGrantPermission={store.grantXPermission}
           onUpdateSettings={(patch) => void store.updateSettings(patch)}
           onExportBackup={store.exportBackup}
           onImportBackup={store.importBackup}
-          onClearSampleData={store.clearSampleData}
           onToast={store.showToast}
         />
       )}

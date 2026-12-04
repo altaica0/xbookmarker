@@ -199,7 +199,6 @@ function sanitizeBookmark(raw: unknown): Bookmark {
     isLongNote:
       typeof raw.isLongNote === "boolean" ? raw.isLongNote : undefined,
     contentKind,
-    isSample: typeof raw.isSample === "boolean" ? raw.isSample : undefined,
     capturedAt: typeof raw.capturedAt === "string" ? raw.capturedAt : now,
     status,
     snoozedUntil:
@@ -233,7 +232,6 @@ function sanitizeProject(raw: unknown): Project {
     description: typeof raw.description === "string" ? raw.description : "",
     color,
     archived: Boolean(raw.archived),
-    isSample: typeof raw.isSample === "boolean" ? raw.isSample : undefined,
     createdAt: typeof raw.createdAt === "string" ? raw.createdAt : now,
     updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : now,
   };
