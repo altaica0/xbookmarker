@@ -43,6 +43,13 @@ function generateId(prefix: string): string {
   return `${prefix}_${Date.now().toString(36)}_${rand}`;
 }
 
+function normalizeBookmark(bookmark: Bookmark): Bookmark {
+  if ((bookmark.status as string) === "discarded") {
+    return { ...bookmark, status: "done" };
+  }
+  return bookmark;
+}
+
 function normalizeSettings(raw?: Partial<UserSettings>): UserSettings {
   return {
     sprintSize: raw?.sprintSize ?? DEFAULT_SETTINGS.sprintSize,
@@ -93,7 +100,7 @@ export class IndexedDbStorageAdapter implements StorageAdapter {
     const items = await reqToPromise(
       tx.objectStore(STORE_BOOKMARKS).getAll() as IDBRequest<Bookmark[]>
     );
-    return items.sort((a, b) => compareSortIndexDesc(a, b));
+    return items.map(normalizeBookmark).sort((a, b) => compareSortIndexDesc(a, b));
   }
 
   async getAllProjects(): Promise<Project[]> {
@@ -185,8 +192,9 @@ export class IndexedDbStorageAdapter implements StorageAdapter {
         added += 1;
       } else {
         // Never clobber user triage state, notes, projects, or tags on re-sync!
+        const normalizedExisting = normalizeBookmark(existing);
         const merged: Bookmark = {
-          ...existing,
+          ...normalizedExisting,
           url: input.url || existing.url,
           authorName: input.authorName || existing.authorName,
           authorHandle: input.authorHandle || existing.authorHandle,
@@ -254,23 +262,24 @@ export class IndexedDbStorageAdapter implements StorageAdapter {
       return null;
     }
 
-    const updated: Bookmark = {
+    const updated: Bookmark = normalizeBookmark({
       ...existing,
       ...patch,
       id: existing.id,
       updatedAt: new Date().toISOString(),
-    };
+    });
     store.put(updated);
     await txDone(tx);
     return updated;
   }
 
   async restoreBookmark(snapshot: Bookmark): Promise<Bookmark> {
+    const normalized = normalizeBookmark(snapshot);
     const db = await this.openDb();
     const tx = db.transaction(STORE_BOOKMARKS, "readwrite");
-    tx.objectStore(STORE_BOOKMARKS).put(snapshot);
+    tx.objectStore(STORE_BOOKMARKS).put(normalized);
     await txDone(tx);
-    return snapshot;
+    return normalized;
   }
 
   async deleteBookmark(id: string): Promise<void> {
@@ -421,7 +430,7 @@ export class IndexedDbStorageAdapter implements StorageAdapter {
     }
 
     for (const bookmark of payload.bookmarks) {
-      bookmarkStore.put(bookmark);
+      bookmarkStore.put(normalizeBookmark(bookmark));
     }
 
     if (payload.settings) {

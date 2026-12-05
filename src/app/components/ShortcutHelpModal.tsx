@@ -10,7 +10,6 @@ const SHORTCUTS = [
   { key: "F", desc: "Attach to project & pick tag" },
   { key: "R", desc: "Save to References" },
   { key: "S", desc: "Snooze (then press 1–4 for preset)" },
-  { key: "X", desc: "Discard from queue" },
   { key: "A / D", desc: "Previous / Next item (← / → also work)" },
   { key: "W", desc: "Open post on X" },
   { key: "C", desc: "Focus note field" },

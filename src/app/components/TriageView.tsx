@@ -11,7 +11,6 @@ import {
   RefreshCw,
   Shuffle,
   Sparkles,
-  Trash2,
 } from "lucide-react";
 import type {
   Bookmark,
@@ -41,7 +40,7 @@ interface TriageViewProps {
   onOpenSettings: () => void;
   onTriage: (
     id: string,
-    status: "done" | "reference" | "snoozed" | "discarded",
+    status: "done" | "reference" | "snoozed",
     options?: { snoozedUntil?: string; recordSprint?: boolean; undoLabel?: string }
   ) => void;
   onAssignProjects: (
@@ -165,9 +164,6 @@ export function TriageView({
       } else if (key === "s") {
         e.preventDefault();
         setSnoozeOpen(true);
-      } else if (key === "x") {
-        e.preventDefault();
-        onTriage(currentBookmark.id, "discarded", { recordSprint: true });
       } else if (key === "c") {
         e.preventDefault();
         noteInputRef.current?.focus();
@@ -463,9 +459,9 @@ export function TriageView({
                 </div>
               </div>
               <div className="rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200/80 dark:border-zinc-800 px-3 py-2.5">
-                <div className="text-zinc-500">Snoozed / Discarded</div>
-                <div className="text-base font-bold text-zinc-900 dark:text-zinc-100 tabular-nums">
-                  {sprintStats.snoozed + sprintStats.discarded}
+                <div className="text-zinc-500">Snoozed</div>
+                <div className="text-base font-bold text-amber-600 dark:text-amber-400 tabular-nums">
+                  {sprintStats.snoozed}
                 </div>
               </div>
             </div>
@@ -589,20 +585,6 @@ export function TriageView({
               <span>Snooze</span>
               <kbd className="kbd border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300">
                 S
-              </kbd>
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                onTriage(currentBookmark.id, "discarded", { recordSprint: true })
-              }
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:border-rose-500/30 hover:bg-rose-500/10 text-zinc-600 dark:text-zinc-400 hover:text-rose-600 dark:hover:text-rose-300 text-xs font-semibold transition-colors cursor-pointer"
-            >
-              <Trash2 className="w-4 h-4" />
-              <span>Discard</span>
-              <kbd className="kbd border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400">
-                X
               </kbd>
             </button>
 

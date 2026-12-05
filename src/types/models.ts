@@ -2,8 +2,7 @@ export type BookmarkStatus =
   | "inbox"
   | "snoozed"
   | "reference"
-  | "done"
-  | "discarded";
+  | "done";
 
 export type ProjectLane = "to-try" | "inspiration" | "reference" | "using";
 

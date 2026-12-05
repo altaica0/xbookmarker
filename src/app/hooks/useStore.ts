@@ -34,7 +34,6 @@ export interface SprintStats {
   project: number;
   reference: number;
   snoozed: number;
-  discarded: number;
 }
 
 const EMPTY_SPRINT: SprintStats = {
@@ -43,7 +42,6 @@ const EMPTY_SPRINT: SprintStats = {
   project: 0,
   reference: 0,
   snoozed: 0,
-  discarded: 0,
 };
 
 export function useStore() {
@@ -181,9 +179,7 @@ export function useStore() {
               ? "Saved to References"
               : status === "snoozed"
                 ? "Snoozed bookmark"
-                : status === "discarded"
-                  ? "Discarded bookmark"
-                  : "Returned to Queue"),
+                : "Returned to Queue"),
         previous: prev,
       });
 
@@ -194,7 +190,6 @@ export function useStore() {
           done: s.done + (status === "done" ? 1 : 0),
           reference: s.reference + (status === "reference" ? 1 : 0),
           snoozed: s.snoozed + (status === "snoozed" ? 1 : 0),
-          discarded: s.discarded + (status === "discarded" ? 1 : 0),
         }));
       }
 

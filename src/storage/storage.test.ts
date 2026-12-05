@@ -119,4 +119,33 @@ describe("IndexedDbStorageAdapter", () => {
     expect(snapshot.bookmarks[0].note).toBe("Keep this");
     expect(snapshot.projects[0].name).toBe("Exported Project");
   });
+
+  it("normalizes legacy 'discarded' bookmarks stored in IndexedDB to 'done'", async () => {
+    const dbName = `test_db_${Date.now()}_4`;
+    const adapter = new IndexedDbStorageAdapter(dbName);
+    await adapter.upsertCapturedBookmarks([makeInput("401")]);
+
+    // Write a legacy status: "discarded" directly into IndexedDB (bypassing adapter)
+    await new Promise<void>((resolve, reject) => {
+      const openReq = indexedDB.open(dbName, 1);
+      openReq.onerror = () => reject(openReq.error);
+      openReq.onsuccess = () => {
+        const db = openReq.result;
+        const tx = db.transaction("bookmarks", "readwrite");
+        const store = tx.objectStore("bookmarks");
+        const getReq = store.get("401");
+        getReq.onsuccess = () => {
+          store.put({ ...getReq.result, status: "discarded" });
+        };
+        tx.oncomplete = () => {
+          db.close();
+          resolve();
+        };
+        tx.onerror = () => reject(tx.error);
+      };
+    });
+
+    const snapshot = await adapter.getSnapshot();
+    expect(snapshot.bookmarks[0].status).toBe("done");
+  });
 });

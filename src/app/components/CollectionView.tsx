@@ -2,10 +2,10 @@ import { useMemo, useState } from "react";
 import {
   Archive,
   BookmarkCheck,
+  Check,
   Clock,
   Inbox,
   Search,
-  Trash2,
 } from "lucide-react";
 import type {
   Bookmark,
@@ -24,7 +24,7 @@ interface CollectionViewProps {
   projects: Project[];
   onUpdateNote: (id: string, note: string) => void;
   onReturnToQueue: (id: string) => void;
-  onDiscard: (id: string) => void;
+  onMarkDone: (id: string) => void;
   onAssignProjects: (
     id: string,
     projectIds: string[],
@@ -45,24 +45,18 @@ export function CollectionView({
   projects,
   onUpdateNote,
   onReturnToQueue,
-  onDiscard,
+  onMarkDone,
   onAssignProjects,
   onCreateProject,
   onSelectProject,
 }: CollectionViewProps) {
   const [search, setSearch] = useState("");
   const [kindFilter, setKindFilter] = useState<ContentKind | "all">("all");
-  const [archiveSub, setArchiveSub] = useState<"all" | "done" | "discarded">(
-    "all"
-  );
   const [editingBookmark, setEditingBookmark] = useState<Bookmark | null>(null);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return bookmarks.filter((b) => {
-      if (mode === "archive" && archiveSub !== "all" && b.status !== archiveSub) {
-        return false;
-      }
       if (kindFilter !== "all" && b.contentKind !== kindFilter) return false;
       if (!q) return true;
       return (
@@ -77,7 +71,7 @@ export function CollectionView({
         )
       );
     });
-  }, [bookmarks, mode, archiveSub, kindFilter, search]);
+  }, [bookmarks, kindFilter, search]);
 
   const headerMeta =
     mode === "reference"
@@ -96,7 +90,7 @@ export function CollectionView({
             icon: <Archive className="w-5 h-5 text-zinc-400" />,
             title: "Archive",
             subtitle:
-              "Bookmarks marked Done or Discarded. They won't re-enter your queue on sync.",
+              "Bookmarks marked Done. They won't re-enter your queue on sync.",
           };
 
   return (
@@ -126,25 +120,6 @@ export function CollectionView({
               className="pl-8 pr-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-blue-500/60 w-56"
             />
           </div>
-
-          {mode === "archive" && (
-            <div className="inline-flex rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-100/70 dark:bg-zinc-900 p-0.5 text-xs">
-              {(["all", "done", "discarded"] as const).map((sub) => (
-                <button
-                  key={sub}
-                  type="button"
-                  onClick={() => setArchiveSub(sub)}
-                  className={`px-2.5 py-1 rounded-md font-medium capitalize cursor-pointer ${
-                    archiveSub === sub
-                      ? "bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-xs"
-                      : "text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
-                  }`}
-                >
-                  {sub}
-                </button>
-              ))}
-            </div>
-          )}
 
           <select
             value={kindFilter}
@@ -182,17 +157,6 @@ export function CollectionView({
                         Wakes {formatFutureDate(b.snoozedUntil)}
                       </span>
                     )}
-                    {mode === "archive" && (
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[11px] font-medium capitalize ${
-                          b.status === "done"
-                            ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
-                            : "bg-rose-500/12 text-rose-600 dark:text-rose-300"
-                        }`}
-                      >
-                        {b.status}
-                      </span>
-                    )}
                   </div>
                   <div className="flex items-center gap-3">
                     <button
@@ -208,11 +172,11 @@ export function CollectionView({
                     {mode === "reference" && (
                       <button
                         type="button"
-                        onClick={() => onDiscard(b.id)}
-                        className="inline-flex items-center gap-1 text-zinc-500 hover:text-rose-500 font-medium cursor-pointer"
+                        onClick={() => onMarkDone(b.id)}
+                        className="inline-flex items-center gap-1 text-zinc-500 hover:text-emerald-500 font-medium cursor-pointer"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        <span>Discard</span>
+                        <Check className="w-3.5 h-3.5" />
+                        <span>Mark Done</span>
                       </button>
                     )}
                   </div>

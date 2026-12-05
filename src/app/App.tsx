@@ -228,7 +228,7 @@ export function App() {
             projects={store.projects}
             onUpdateNote={(id, note) => void store.updateBookmarkNote(id, note)}
             onReturnToQueue={(id) => void store.triageBookmark(id, "inbox")}
-            onDiscard={(id) => void store.triageBookmark(id, "discarded")}
+            onMarkDone={(id) => void store.triageBookmark(id, "done")}
             onAssignProjects={(id, projectIds, lane, opts) =>
               void store.assignProjects(id, projectIds, lane, opts)
             }

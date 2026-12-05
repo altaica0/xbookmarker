@@ -9,7 +9,6 @@ const STATUS_LABELS: Record<BookmarkStatus, string> = {
   reference: "References",
   snoozed: "Snoozed",
   done: "Done",
-  discarded: "Discarded",
 };
 
 interface CommandSearchModalProps {

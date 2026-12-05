@@ -18,7 +18,6 @@ const VALID_STATUSES = new Set<BookmarkStatus>([
   "snoozed",
   "reference",
   "done",
-  "discarded",
 ]);
 
 const VALID_CONTENT_KINDS = new Set<ContentKind>([
@@ -147,9 +146,12 @@ function sanitizeBookmark(raw: unknown): Bookmark {
     throw new Error("Backup contains a bookmark with a missing ID or invalid URL.");
   }
   const now = new Date().toISOString();
-  const status = VALID_STATUSES.has(raw.status as BookmarkStatus)
-    ? (raw.status as BookmarkStatus)
-    : "inbox";
+  const status: BookmarkStatus =
+    raw.status === "discarded"
+      ? "done"
+      : VALID_STATUSES.has(raw.status as BookmarkStatus)
+        ? (raw.status as BookmarkStatus)
+        : "inbox";
   const contentKind = VALID_CONTENT_KINDS.has(raw.contentKind as ContentKind)
     ? (raw.contentKind as ContentKind)
     : "post";

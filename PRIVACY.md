@@ -10,7 +10,7 @@ When you visit `x.com` or `twitter.com` (specifically while scrolling your X Boo
 
 - Bookmark text, links, hashtags, timestamps, engagement counts, quoted post snapshots, article text/titles, and media metadata/URLs returned by X.
 - Author display names, handles, verification flags, and avatar URLs.
-- Data you create inside XBookmarker: queue statuses (`Done`, `References`, `Snoozed`, `Discarded`), project names/descriptions/tags, personal notes, and display settings.
+- Data you create inside XBookmarker: queue statuses (`Done`, `References`, `Snoozed`), project names/descriptions/tags, personal notes, and display settings.
 
 ## 2. How Data Is Stored and Used
 

@@ -109,4 +109,25 @@ describe("validateBackupPayload", () => {
       })
     ).toThrow(/invalid URL/i);
   });
+
+  it("migrates legacy 'discarded' status in backups to 'done'", () => {
+    const validated = validateBackupPayload({
+      schemaVersion: 1,
+      exportedAt: "2026-12-03T00:00:00.000Z",
+      app: "xbookmarker",
+      bookmarks: [
+        {
+          id: "legacy-1",
+          url: "https://x.com/alice/status/123",
+          authorName: "Alice",
+          authorHandle: "alice",
+          text: "Legacy discarded item",
+          status: "discarded",
+        },
+      ],
+      projects: [],
+    });
+
+    expect(validated.bookmarks[0].status).toBe("done");
+  });
 });
